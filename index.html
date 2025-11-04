@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT岗位求职记录系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        // Tailwind CSS 配置
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        neutral: '#6B7280',
+                        danger: '#EF4444',
+                        warning: '#F59E0B',
+                        info: '#6366F1',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .transition-custom {
+                transition: all 0.3s ease;
+            }
+            .shadow-custom {
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            }
+            .card-hover {
+                @apply hover:shadow-lg hover:-translate-y-1 transition-all duration-300;
+            }
+            .input-focus {
+                @apply focus:ring-2 focus:ring-primary/50 focus:border-primary focus:outline-none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- 导航栏 -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-briefcase text-primary text-2xl"></i>
+                <h1 class="text-xl md:text-2xl font-bold text-gray-800">IT岗位求职记录系统</h1>
+            </div>
+            <div class="text-sm text-gray-600 hidden md:block">
+                信2305-1，李江雪
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容 -->
+    <main class="flex-grow container mx-auto px-4 py-6">
+        <!-- 移动端信息显示 -->
+        <div class="md:hidden mb-4 text-center text-sm text-gray-600 bg-blue-50 p-2 rounded-lg">
+            信2305-1，李江雪
+        </div>
+
+        <!-- 控制面板 -->
+        <div class="bg-white rounded-xl shadow-custom p-4 mb-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                <h2 class="text-xl font-bold text-gray-800 flex items-center">
+                    <i class="fa fa-dashboard mr-2 text-primary"></i>
+                    控制面板
+                </h2>
+                <button id="addJobBtn" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg transition-custom flex items-center justify-center">
+                    <i class="fa fa-plus-circle mr-2"></i>
+                    添加岗位
+                </button>
+            </div>
+
+            <!-- 搜索和筛选 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div class="relative">
+                    <input type="text" id="searchInput" placeholder="搜索岗位或企业..." 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus pl-10">
+                    <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                </div>
+                <select id="filterStatus" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus">
+                    <option value="all">所有状态</option>
+                    <option value="pending">待处理</option>
+                    <option value="applied">已投递</option>
+                    <option value="interview">面试中</option>
+                    <option value="offer">已收到offer</option>
+                    <option value="rejected">已拒绝</option>
+                </select>
+                <select id="sortOption" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus">
+                    <option value="newest">最新添加</option>
+                    <option value="highestSalary">薪资从高到低</option>
+                    <option value="lowestSalary">薪资从低到高</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 岗位列表 -->
+        <div class="bg-white rounded-xl shadow-custom p-4 mb-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                <i class="fa fa-list-ul mr-2 text-primary"></i>
+                岗位列表
+                <span id="jobCount" class="ml-2 text-sm font-normal text-gray-500">(0个岗位)</span>
+            </h2>
+            
+            <div id="jobList" class="space-y-4">
+                <!-- 岗位卡片将通过JavaScript动态生成 -->
+                <div class="text-center py-10 text-gray-500">
+                    <i class="fa fa-inbox text-4xl mb-2"></i>
+                    <p>暂无岗位信息，请点击上方的"添加岗位"按钮</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-4">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-sm">© 2025 IT岗位求职记录系统 - 信2305-1，李江雪</p>
+        </div>
+    </footer>
+
+    <!-- 添加/编辑岗位模态框 -->
+    <div id="jobModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-xl font-bold text-gray-800" id="modalTitle">添加岗位</h3>
+                <button id="closeModalBtn" class="text-gray-500 hover:text-gray-800">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="jobForm" class="p-4">
+                <input type="hidden" id="jobId">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label for="companyName" class="block text-sm font-medium text-gray-700 mb-1">企业名称 *</label>
+                        <input type="text" id="companyName" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus" required>
+                    </div>
+                    <div>
+                        <label for="jobTitle" class="block text-sm font-medium text-gray-700 mb-1">岗位名称 *</label>
+                        <input type="text" id="jobTitle" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus" required>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label for="salary" class="block text-sm font-medium text-gray-700 mb-1">薪资范围</label>
+                        <input type="text" id="salary" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus" placeholder="例如：15K-25K">
+                    </div>
+                    <div>
+                        <label for="location" class="block text-sm font-medium text-gray-700 mb-1">工作地点</label>
+                        <input type="text" id="location" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus" placeholder="例如：北京/上海/远程">
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="jobRequirements" class="block text-sm font-medium text-gray-700 mb-1">岗位要求</label>
+                    <textarea id="jobRequirements" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus" placeholder="请输入岗位的具体要求..."></textarea>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="notes" class="block text-sm font-medium text-gray-700 mb-1">备注信息</label>
+                    <textarea id="notes" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus" placeholder="请输入备注信息..."></textarea>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="status" class="block text-sm font-medium text-gray-700 mb-1">应聘状态</label>
+                    <select id="status" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus">
+                        <option value="pending">待处理</option>
+                        <option value="applied">已投递</option>
+                        <option value="interview">面试中</option>
+                        <option value="offer">已收到offer</option>
+                        <option value="rejected">已拒绝</option>
+                    </select>
+                </div>
+                
+                <div class="flex justify-end gap-3 mt-6">
+                    <button type="button" id="cancelBtn" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-custom">
+                        取消
+                    </button>
+                    <button type="submit" class="bg-primary hover:bg-primary/90 text-white px-6 py-2 rounded-lg transition-custom">
+                        保存岗位
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 确认删除模态框 -->
+    <div id="deleteModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md">
+            <div class="p-4 border-b border-gray-200">
+                <h3 class="text-xl font-bold text-gray-800">确认删除</h3>
+            </div>
+            
+            <div class="p-6">
+                <p class="text-gray-700 mb-6">您确定要删除这个岗位信息吗？此操作不可撤销。</p>
+                
+                <div class="flex justify-end gap-3">
+                    <button id="cancelDeleteBtn" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-custom">
+                        取消
+                    </button>
+                    <button id="confirmDeleteBtn" class="bg-danger hover:bg-danger/90 text-white px-6 py-2 rounded-lg transition-custom">
+                        <i class="fa fa-trash mr-1"></i> 确认删除
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
